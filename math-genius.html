@@ -1,0 +1,1053 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#fff0c2">
+<title>数学小天才</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:-apple-system,BlinkMacSystemFont,"Arial",sans-serif;
+background:#f2f5ff;
+color:#24334b;
+}
+
+.app{max-width:520px;margin:auto;padding:16px}
+
+header{
+background:#fff0c2;
+border-radius:22px;
+padding:20px;
+text-align:center;
+margin-bottom:15px;
+}
+
+h1{color:#945900;margin:5px}
+
+.stats{display:flex;gap:10px;margin-top:15px}
+
+.stat{
+background:white;
+border-radius:14px;
+padding:12px;
+flex:1;
+font-weight:bold;
+color:#945900;
+}
+
+button{
+border:0;
+border-radius:13px;
+padding:15px;
+font-size:17px;
+font-weight:bold;
+background:#4285e8;
+color:white;
+cursor:pointer;
+width:100%;
+margin:5px 0;
+}
+
+button.secondary{background:#e6edfa;color:#315b94}
+button:disabled{opacity:.5}
+
+.panel{
+background:white;
+padding:18px;
+border-radius:20px;
+margin:12px 0;
+}
+
+.hidden{display:none!important}
+
+h2{text-align:center;color:#315b94}
+
+.question{
+font-size:42px;
+text-align:center;
+font-weight:bold;
+margin:28px 0;
+}
+
+.answers{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+}
+
+.answers button{
+background:#e9f1ff;
+color:#28548e;
+font-size:24px;
+padding:20px;
+}
+
+.answers button.chosen{
+background:#4285e8;
+color:white;
+}
+
+.small{
+font-size:13px;
+color:#718096;
+text-align:center;
+}
+
+input,select{
+width:100%;
+padding:13px;
+border:1px solid #ccd5e4;
+border-radius:10px;
+font-size:16px;
+margin:6px 0;
+}
+
+.progress{
+background:#e5eaf2;
+height:10px;
+border-radius:20px;
+overflow:hidden;
+}
+
+.bar{
+height:100%;
+background:#4285e8;
+width:0;
+transition:width .3s;
+}
+
+.timer{
+text-align:center;
+font-size:21px;
+font-weight:bold;
+color:#315b94;
+margin:15px;
+}
+
+.timer.warning{color:#e53935}
+
+label{
+display:block;
+margin-top:12px;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- HEADER -->
+
+<header>
+<h1>🌟 数学小天才 🌟</h1>
+
+<div>欢迎来到数学王国！</div>
+
+<div class="stats">
+
+<div class="stat">
+🪙 <span id="coins">0</span>
+<br>金币
+</div>
+
+<div class="stat">
+🏆 第 <span id="level">1</span> 级
+<br>等级
+</div>
+
+</div>
+
+<p class="small">
+升级还需要 <span id="needed">100</span> 金币
+</p>
+
+</header>
+
+
+<!-- HOME -->
+
+<section id="home" class="panel">
+
+<h2>🎮 开始学习数学！</h2>
+
+<button onclick="startGame()">
+开始游戏 🚀
+</button>
+
+<button class="secondary" onclick="showReview()">
+📚 错题复习
+</button>
+
+<button class="secondary" onclick="parentGate()">
+👨‍👩‍👦 家长中心
+</button>
+
+<p class="small">
+每轮题目数量、题型、数字范围和答题时间由家长设置。
+</p>
+
+<p class="small">
+达到奖励门槛获得30金币，满分获得50金币，否则获得10金币。
+</p>
+
+</section>
+
+
+<!-- GAME -->
+
+<section id="game" class="panel hidden">
+
+<div style="display:flex;justify-content:space-between">
+<b>数学挑战</b>
+<b id="counter">1/30</b>
+</div>
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<div id="timerDisplay" class="timer">
+⏱️ 不限时
+</div>
+
+<div class="question" id="question"></div>
+
+<div class="answers" id="answers"></div>
+
+<button id="confirm" onclick="answer()" disabled>
+确认答案 ✓
+</button>
+
+<p id="gameMessage" class="small"></p>
+
+</section>
+
+
+<!-- RESULT -->
+
+<section id="result" class="panel hidden">
+
+<h2>🏆 挑战完成！</h2>
+
+<div class="question">
+<span id="finalScore"></span>
+</div>
+
+<h2 id="reward"></h2>
+
+<button onclick="startGame()">
+再玩一轮
+</button>
+
+<button class="secondary" onclick="showReview()">
+复习错题
+</button>
+
+<button class="secondary" onclick="home()">
+🏠 首页
+</button>
+
+</section>
+
+
+<!-- REVIEW -->
+
+<section id="review" class="panel hidden">
+
+<h2>📚 错题复习</h2>
+
+<p id="reviewCount" class="small"></p>
+
+<div id="reviewQuestion" class="question"></div>
+
+<div id="reviewAnswers" class="answers"></div>
+
+<button id="reviewConfirm" onclick="checkReview()" disabled>
+检查答案
+</button>
+
+<p id="reviewMessage" class="small"></p>
+
+<button class="secondary" onclick="home()">
+🏠 首页
+</button>
+
+</section>
+
+
+<!-- PARENT GATE -->
+
+<section id="gate" class="panel hidden">
+
+<h2>🔐 家长身份验证</h2>
+
+<p class="small">
+请回答乘法题进入家长中心。
+</p>
+
+<div id="gateQuestion" class="question"></div>
+
+<input
+id="gateAnswer"
+type="number"
+placeholder="输入答案"
+>
+
+<button onclick="verifyParent()">
+验证进入
+</button>
+
+<p id="gateMessage" class="small"></p>
+
+<button class="secondary" onclick="home()">
+🏠 首页
+</button>
+
+</section>
+
+
+<!-- PARENT CENTRE -->
+
+<section id="parent" class="panel hidden">
+
+<h2>👨‍👩‍👦 家长管理中心</h2>
+
+<label>题目类型</label>
+
+<select id="type">
+<option value="mix">加法和减法</option>
+<option value="add">只有加法</option>
+<option value="sub">只有减法</option>
+<option value="mul">只有乘法</option>
+<option value="div">只有除法</option>
+<option value="md">乘法和除法</option>
+</select>
+
+
+<label>每轮题目数量</label>
+
+<select id="count">
+<option value="10">10题</option>
+<option value="20">20题</option>
+<option value="30" selected>30题</option>
+<option value="50">50题</option>
+<option value="100">100题</option>
+</select>
+
+
+<label>数字范围</label>
+
+<select id="max">
+<option value="10">0–10</option>
+<option value="20" selected>0–20</option>
+<option value="50">0–50</option>
+<option value="100">0–100</option>
+</select>
+
+
+<label>⏱️ 每道题答题时间</label>
+
+<select id="timeLimit">
+<option value="0">不限时 No Timer</option>
+<option value="20">20 秒</option>
+<option value="30">30 秒</option>
+<option value="50">50 秒</option>
+</select>
+
+<p class="small">
+选择不限时，孩子可以慢慢思考。
+</p>
+
+
+<label>获得30金币需要答对多少题？</label>
+
+<input
+id="threshold"
+type="number"
+value="23"
+min="1"
+max="100"
+>
+
+<button onclick="saveSettings()">
+💾 保存设置
+</button>
+
+<hr>
+
+<p class="small">
+🎉 设置保存后，下次开始游戏时生效。
+</p>
+
+<button class="secondary" onclick="home()">
+🏠 首页
+</button>
+
+</section>
+
+</div>
+
+
+<script>
+
+// =====================================
+// DATA AND SETTINGS
+// =====================================
+
+const $ = id => document.getElementById(id);
+
+const DEFAULT_SETTINGS = {
+type:"mix",
+count:30,
+max:20,
+threshold:23,
+timeLimit:0
+};
+
+let data;
+
+try {
+data=JSON.parse(localStorage.getItem("mathGame")) || {
+coins:0,
+wrong:[],
+mastered:[]
+};
+} catch(e) {
+data={coins:0,wrong:[],mastered:[]};
+}
+
+if(!Array.isArray(data.wrong)) data.wrong=[];
+if(!Array.isArray(data.mastered)) data.mastered=[];
+if(!Number.isFinite(data.coins)) data.coins=0;
+
+let settings;
+
+try {
+settings={
+...DEFAULT_SETTINGS,
+...JSON.parse(localStorage.getItem("mathSettings") || "{}")
+};
+} catch(e) {
+settings={...DEFAULT_SETTINGS};
+}
+
+let questions=[];
+let index=0;
+let score=0;
+let selected=null;
+
+let currentGate=null;
+let reviewCurrent=null;
+let reviewSelected=null;
+
+let timerInterval=null;
+let timeLeft=0;
+
+
+// =====================================
+// SETTINGS VALIDATION
+// =====================================
+
+function normaliseSettings(s){
+
+const types=["mix","add","sub","mul","div","md"];
+
+const count=[10,20,30,50,100].includes(Number(s.count))
+?Number(s.count):30;
+
+return {
+
+type:types.includes(s.type)?s.type:"mix",
+
+count,
+
+max:[10,20,50,100].includes(Number(s.max))
+?Number(s.max):20,
+
+timeLimit:[0,20,30,50].includes(Number(s.timeLimit))
+?Number(s.timeLimit):0,
+
+threshold:Math.min(
+count,
+Math.max(1,Math.floor(Number(s.threshold)||23))
+)
+
+};
+
+}
+
+settings=normaliseSettings(settings);
+
+
+// =====================================
+// SAVE GAME
+// =====================================
+
+function save(){
+
+localStorage.setItem(
+"mathGame",
+JSON.stringify(data)
+);
+
+$("coins").textContent=data.coins;
+
+$("level").textContent=
+Math.floor(data.coins/100)+1;
+
+$("needed").textContent=
+100-data.coins%100;
+
+}
+
+function saveGame(){
+localStorage.setItem(
+"mathGame",
+JSON.stringify(data)
+);
+}
+
+
+// =====================================
+// NAVIGATION
+// =====================================
+
+function stopTimer(){
+
+clearInterval(timerInterval);
+
+timerInterval=null;
+
+}
+
+function home(){
+
+stopTimer();
+
+show("home");
+
+}
+
+function show(id){
+
+document.querySelectorAll(".app>section")
+.forEach(x=>x.classList.add("hidden"));
+
+$(id).classList.remove("hidden");
+
+}
+
+
+// =====================================
+// TIMER
+// =====================================
+
+function startQuestionTimer(){
+
+stopTimer();
+
+const limit=settings.timeLimit;
+
+if(limit===0){
+
+$("timerDisplay").textContent="⏱️ 不限时";
+
+$("timerDisplay").classList.remove("warning");
+
+return;
+
+}
+
+timeLeft=limit;
+
+updateTimerDisplay();
+
+timerInterval=setInterval(()=>{
+
+timeLeft--;
+
+updateTimerDisplay();
+
+if(timeLeft<=0){
+
+stopTimer();
+
+recordWrong(questions[index]);
+
+$("gameMessage").textContent=
+"⏰ 时间到！继续加油！";
+
+$("confirm").disabled=true;
+
+selected=null;
+
+nextQuestion();
+
+}
+
+},1000);
+
+}
+
+function updateTimerDisplay(){
+
+$("timerDisplay").textContent=
+"⏱️ 剩余时间："+timeLeft+" 秒";
+
+$("timerDisplay").classList.toggle(
+"warning",
+timeLeft<=5
+);
+
+}
+
+
+// =====================================
+// QUESTION GENERATOR
+// =====================================
+
+function makeQuestion(){
+
+let types=settings.type==="mix"
+?["add","sub"]
+:settings.type==="md"
+?["mul","div"]
+:[settings.type];
+
+let type=types[
+Math.floor(Math.random()*types.length)
+];
+
+let a,b,ans,op;
+
+if(type==="add"){
+
+a=Math.floor(Math.random()*(settings.max+1));
+
+b=Math.floor(Math.random()*(settings.max+1-a));
+
+ans=a+b;
+
+op="+";
+
+}else if(type==="sub"){
+
+a=Math.floor(Math.random()*(settings.max+1));
+
+b=Math.floor(Math.random()*(a+1));
+
+ans=a-b;
+
+op="−";
+
+}else if(type==="mul"){
+
+a=Math.floor(Math.random()*(Math.min(settings.max,12)+1));
+
+b=Math.floor(Math.random()*(Math.min(settings.max,12)+1));
+
+ans=a*b;
+
+op="×";
+
+}else{
+
+b=1+Math.floor(Math.random()*Math.min(settings.max,12));
+
+ans=Math.floor(Math.random()*(Math.min(settings.max,12)+1));
+
+a=b*ans;
+
+op="÷";
+
+}
+
+let choices=new Set([ans]);
+
+while(choices.size<4){
+
+let n=Math.max(
+0,
+ans+Math.floor(Math.random()*15)-7
+);
+
+choices.add(n);
+
+}
+
+return {
+
+a,b,ans,op,
+
+choices:[...choices].sort(
+()=>Math.random()-.5
+)
+
+};
+
+}
+
+
+// =====================================
+// START GAME
+// =====================================
+
+function startGame(){
+
+stopTimer();
+
+questions=Array.from(
+{length:settings.count},
+makeQuestion
+);
+
+index=0;
+score=0;
+selected=null;
+
+show("game");
+
+displayQuestion();
+
+}
+
+
+// =====================================
+// DISPLAY QUESTION
+// =====================================
+
+function displayQuestion(){
+
+let q=questions[index];
+
+selected=null;
+
+$("question").textContent=
+`${q.a} ${q.op} ${q.b} = ?`;
+
+$("counter").textContent=
+`${index+1}/${questions.length}`;
+
+$("bar").style.width=
+((index+1)/questions.length*100)+"%";
+
+$("confirm").disabled=true;
+
+$("gameMessage").textContent="";
+
+$("answers").innerHTML="";
+
+q.choices.forEach((n,i)=>{
+
+let b=document.createElement("button");
+
+b.textContent=
+["A","B","C","D"][i]+". "+n;
+
+b.onclick=()=>{
+
+selected=n;
+
+[...$("answers").children]
+.forEach(x=>x.classList.remove("chosen"));
+
+b.classList.add("chosen");
+
+$("confirm").disabled=false;
+
+};
+
+$("answers").appendChild(b);
+
+});
+
+startQuestionTimer();
+
+}
+
+
+// =====================================
+// CHECK ANSWER
+// =====================================
+
+function recordWrong(q){
+
+data.wrong.push({
+...q,
+id:Date.now()+Math.random()
+});
+
+saveGame();
+
+}
+
+function answer(){
+
+if(selected===null)return;
+
+stopTimer();
+
+let q=questions[index];
+
+if(selected===q.ans){
+
+score++;
+
+}else{
+
+recordWrong(q);
+
+}
+
+$("confirm").disabled=true;
+
+nextQuestion();
+
+}
+
+
+// =====================================
+// NEXT QUESTION
+// =====================================
+
+function nextQuestion(){
+
+if(index<questions.length-1){
+
+index++;
+
+displayQuestion();
+
+}else{
+
+finish();
+
+}
+
+}
+
+
+// =====================================
+// FINISH GAME
+// =====================================
+
+function finish(){
+
+stopTimer();
+
+let reward=score===questions.length
+?50
+:score>=settings.threshold
+?30
+:10;
+
+data.coins+=reward;
+
+save();
+
+$("finalScore").textContent=
+score+"/"+questions.length;
+
+$("reward").textContent=
+"🎉 获得 "+reward+" 金币！";
+
+show("result");
+
+}
+
+
+// =====================================
+// WRONG ANSWER REVIEW
+// =====================================
+
+function showReview(){
+
+stopTimer();
+
+show("review");
+
+displayReview();
+
+}
+
+function displayReview(){
+
+let list=data.wrong.filter(
+q=>!data.mastered.includes(q.id)
+);
+
+$("reviewCount").textContent=
+"待复习："+list.length+"题";
+
+$("reviewMessage").textContent="";
+
+$("reviewConfirm").disabled=true;
+
+$("reviewAnswers").innerHTML="";
+
+if(!list.length){
+
+$("reviewQuestion").textContent=
+"🎉 所有错题都复习完了！";
+
+reviewCurrent=null;
+
+return;
+
+}
+
+reviewCurrent=list[0];
+
+reviewSelected=null;
+
+$("reviewQuestion").textContent=
+`${reviewCurrent.a} ${reviewCurrent.op} ${reviewCurrent.b} = ?`;
+
+reviewCurrent.choices.forEach((n,i)=>{
+
+let b=document.createElement("button");
+
+b.textContent=
+["A","B","C","D"][i]+". "+n;
+
+b.onclick=()=>{
+
+reviewSelected=n;
+
+[...$("reviewAnswers").children]
+.forEach(x=>x.classList.remove("chosen"));
+
+b.classList.add("chosen");
+
+$("reviewConfirm").disabled=false;
+
+};
+
+$("reviewAnswers").appendChild(b);
+
+});
+
+}
+
+function checkReview(){
+
+if(reviewSelected===null||!reviewCurrent)return;
+
+if(reviewSelected===reviewCurrent.ans){
+
+data.mastered.push(reviewCurrent.id);
+
+saveGame();
+
+$("reviewMessage").textContent=
+"答对了！你已经掌握这道题！🎉";
+
+displayReview();
+
+}else{
+
+$("reviewMessage").textContent=
+"再试一次！加油！💪";
+
+}
+
+}
+
+
+// =====================================
+// PARENT GATE
+// =====================================
+
+function parentGate(){
+
+let a=2+Math.floor(Math.random()*9);
+
+let b=2+Math.floor(Math.random()*9);
+
+currentGate={answer:a*b};
+
+$("gateQuestion").textContent=
+`${a} × ${b} = ?`;
+
+$("gateAnswer").value="";
+
+$("gateMessage").textContent="";
+
+show("gate");
+
+}
+
+function verifyParent(){
+
+if(Number($("gateAnswer").value)===currentGate.answer){
+
+$("type").value=settings.type;
+
+$("count").value=settings.count;
+
+$("max").value=settings.max;
+
+$("threshold").value=settings.threshold;
+
+$("timeLimit").value=settings.timeLimit;
+
+show("parent");
+
+}else{
+
+$("gateMessage").textContent=
+"答案不正确，请再试一次。";
+
+}
+
+}
+
+
+// =====================================
+// SAVE PARENT SETTINGS
+// =====================================
+
+function saveSettings(){
+
+settings=normaliseSettings({
+
+type:$("type").value,
+
+count:+$("count").value,
+
+max:+$("max").value,
+
+threshold:+$("threshold").value,
+
+timeLimit:+$("timeLimit").value
+
+});
+
+localStorage.setItem(
+"mathSettings",
+JSON.stringify(settings)
+);
+
+alert("游戏设置已保存！🎉");
+
+}
+
+
+// =====================================
+// INITIALIZE
+// =====================================
+
+save();
+
+</script>
+
+</body>
+</html>
